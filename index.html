@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Złożone z OLX</title>
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#1a2126;--mute:#66737c;--line:#d8dee2;--olx:#009e96;--me:#d6001c;--ok:#1f9d4d;--bad:#d6001c;--gold:#b7791f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171a;--card:#1c2328;--ink:#e8edf0;--mute:#8e9ba4;--line:#2c363c;--olx:#2fd6cb;--me:#ff4d5f;--ok:#4cd07d;--bad:#ff5468;--gold:#f0b94d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171a;--card:#1c2328;--ink:#e8edf0;--mute:#8e9ba4;--line:#2c363c;--olx:#2fd6cb;--me:#ff4d5f;--ok:#4cd07d;--bad:#ff5468;--gold:#f0b94d;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card);border-bottom:2px solid var(--line)}
+header b{font-size:17px;letter-spacing:.2px}
+.money{font-weight:700;font-size:18px;color:var(--ok)}
+.sub{font-size:12px;color:var(--mute)}
+main{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch}
+nav{display:flex;background:var(--card);border-top:2px solid var(--line)}
+nav button{flex:1;padding:12px 2px 11px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;border-top:3px solid transparent;margin-top:-2px}
+nav button.on{color:var(--ink);border-top-color:var(--ink)}
+nav button[data-t=olx].on{border-top-color:var(--olx);color:var(--olx)}
+nav button[data-t=me].on{border-top-color:var(--me);color:var(--me)}
+h2{font-size:16px;margin:14px 0 8px}
+h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nm{font-weight:700}
+.mu{color:var(--mute);font-size:13px}
+.pr{font-weight:700;white-space:nowrap}
+.olx .pr{color:var(--olx)}.me .pr{color:var(--me)}
+button.b{border:0;border-radius:8px;padding:9px 13px;font:inherit;font-weight:700;color:#fff;background:var(--ink)}
+button.b.o{background:var(--olx);color:#06201e}
+button.b.m{background:var(--me)}
+button.b.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.b:disabled{opacity:.4}
+.btns{display:flex;gap:8px;margin-top:9px}
+.btns .b{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:11px 12px;margin-bottom:7px;color:var(--ink);font:inherit}
+.slot.full{border-style:solid}
+.slot.sel{border-color:var(--olx);border-width:2px}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 14px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#toast.on{opacity:1}
+.hint{font-style:italic;color:var(--mute);font-size:13px;margin:3px 0 0}
+.ph{width:46px;height:46px;flex:none;display:block}.ph svg{width:100%;height:100%;display:block}
+.loc{font-size:16px;margin-bottom:10px}
+.sortb{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:4px 0}
+.mas{columns:2;column-gap:10px}
+.tile{break-inside:avoid;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.img{display:flex;align-items:center;justify-content:center;border-radius:12px}.tile .img{border-radius:0}
+.img svg{width:58%;height:auto}
+.tx{padding:8px 10px 11px}.tx .nm{font-size:14px}.tile .pr{color:var(--olx);margin:2px 0}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:6}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));z-index:7}
+#toast{z-index:9}
+body{font-size:14px}main{padding:10px;overflow-x:hidden;min-width:0}
+header{padding:8px 12px}header b{font-size:15px}.money{font-size:16px}
+nav button{padding:9px 2px 8px;font-size:12px}
+.card{padding:9px 10px;margin-bottom:7px}
+.row>*{min-width:0}.nm,.mu,.hint{overflow-wrap:anywhere}
+button.b{padding:7px 10px;font-size:13px;min-width:0}
+.chip{padding:5px 10px;font-size:12px}
+.slot{padding:8px 10px;margin-bottom:6px}
+h2{font-size:15px}
+.ph{width:36px;height:36px}
+.tx{padding:6px 8px 8px}.tx .nm{font-size:13px}.tx .mu{font-size:11px}
+.img svg{width:50%}
+.sheet{max-height:82%;overflow-y:auto}
+.cht{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.bu{max-width:82%;padding:6px 10px;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+.bu.me{align-self:flex-end;background:var(--olx);color:#06201e}
+.bu.sl{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.qs{display:flex;flex-direction:column;gap:6px}
+.qs .b{text-align:left}
+.img svg{width:auto;height:78%;max-width:78%}
+html{background:var(--bg)}
+body{max-width:520px;width:100%;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.sheet{left:50%;right:auto;width:100%;max-width:520px;transform:translateX(-50%)}
+#toast{left:50%;right:auto;width:calc(100% - 24px);max-width:496px;transform:translateX(-50%)}
+.img{position:relative}.hrt{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#555;font-size:16px;line-height:1;padding:0}.hrt.on{color:#d6001c}
+.sk{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:3px 4px 0 0;color:var(--mute)}.sk.s{color:var(--olx);border-color:var(--olx)}
+.rr .nm,.rr .pr,.rr .mu,.rr .hint{color:var(--gold)}.tile.rr,.card.rr,.sheet.rr{border-color:var(--gold)}
+.ta{width:100%;height:90px;margin-top:8px;font:11px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.gear{background:none;border:0;color:var(--ink);font-size:21px;padding:2px 4px;line-height:1}
+.tmr{font-size:12px;font-weight:700;color:var(--olx);font-variant-numeric:tabular-nums;white-space:nowrap}
+.av{width:26px;height:26px;flex:none;border-radius:50%;background:var(--olx);color:#06201e;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<header><div><b>Złożone z OLX</b><div class="sub" id="sub"></div></div><div style="display:flex;align-items:center;gap:8px"><div class="money" id="money"></div><button class="gear" data-a="trade">🤝</button><button class="gear" data-a="prof">👤</button><button class="gear" data-a="set">⚙</button></div></header>
+<main id="main"></main>
+<nav id="nav">
+<button data-t="olx">OLX</button><button data-t="me">Media Expert</button><button data-t="work">Warsztat</button><button data-t="ord">Zlecenia</button>
+</nav>
+<div id="toast"></div>
+<script>
+const CATS={cpu:'Procesor',mb:'Płyta główna',ram:'Pamięć RAM',gpu:'Karta graficzna',psu:'Zasilacz',case:'Obudowa'};
+// [kat, nazwa, cena bazowa, wydajność, socket, waty]
+const P=[
+['cpu','Ryzen 5 1600',150,2,'AM4',65],['cpu','Ryzen 5 3600',320,4,'AM4',65],['cpu','Ryzen 7 5700X',700,7,'AM4',65],
+['cpu','Core i5-7400',140,2,'LGA1151',65],['cpu','Core i5-10400F',350,4,'LGA1200',65],['cpu','Core i7-10700',600,6,'LGA1200',65],
+['mb','MSI B450',220,0,'AM4',0],['mb','Gigabyte B550',380,0,'AM4',0],['mb','Asus H110',150,0,'LGA1151',0],['mb','MSI B460',300,0,'LGA1200',0],
+['ram','8 GB DDR4',90,1,'',0],['ram','16 GB DDR4',170,2,'',0],['ram','32 GB DDR4',320,3,'',0],
+['gpu','RX 580 8GB',220,2,'',185],['gpu','GTX 1050 Ti',180,1,'',75],['gpu','GTX 1660 Super',450,3,'',125],['gpu','RTX 3060',900,5,'',170],['gpu','RTX 4070',2300,8,'',200],
+['psu','Zasilacz 400 W',120,0,'',400],['psu','Zasilacz 550 W',200,0,'',550],['psu','Zasilacz 750 W',330,0,'',750],
+['case','Obudowa z biedry',100,0,'',0],['case','Midi Tower',180,0,'',0],['case','Szklana RGB',300,0,'',0],
+['cpu','AMD Ryzen 5 5600',420,5,'AM4',65]];
+const JB=P.length;
+[['gpu','RTX 1488 Ti SUPER',15,'','2137','Odpala Wiedźmina w 8K. Monitor nie wchodzi w skład'],['cpu','Intel Core i9-21370K',37,'LGA2137','420','Dużo rdzeni. Ile? Dużo.'],['ram','RAM 2 TB DDR9',21,'','0','Pamięć z przyszłości, odbiór w 2077'],['psu','Zasilacz 9999 W z Biedronki',20,'','9999','Wystarczy na reaktor. Reaktora brak'],['mb','Płyta Elemis z PRL',30,'PRL-77','0','Kolekcjonerska, jeszcze pachnie lutownicą'],['case','Obudowa z pralki Frania',25,'','0','Bębna nie oddaję'],['gpu','GeForce GT 210 po kopaniu',12,'','30','Kopała Dogecoina, jest zmęczona']].forEach(j=>P.push([j[0],j[1],j[2],0,j[3],+j[4],1,j[5]]));
+P.push(['gpu','Radeon RX 580 po kopalni',220,2,'',185,1,'Kopała ETH 24/7 w piwnicy. Wentylatory jak odrzutowiec',.5,.35],['gpu','GTX 1060 po kopalni',260,2,'',120,1,'Z kopalni, wymieniona pasta. Prawie jak nowa',.5,.35],['case','Obudowa z pudełka po pączkach (Tłusty Czwartek)',5,0,'',0,1,'Pudełko jeszcze pachnie lukrem',.2,1],['phone','Xiaomi Redmi 9A (kolekcjonerski)',1200,0,'',0,1,'Telefon, ale kolekcjonerski. Do komputera się nie nadaje',0,.3],
+['cpu','Intel Core i9-15900KFC',2500,10,'LGA1851',125,1,'Mocny jak nic. Lekko pachnie smażonym kurczakiem',.25,.6],['mb','Asus ROG Z890 (używana)',900,0,'LGA1851',0,1,'Płyta pod nowe i9. Sprzedaję, bo żona znalazła paragon',.2,.5],['phone','Vivo X200 Pro',2800,0,'',0,1,'Jak nowy, folia na ekranie. Aparat Zeiss, selfie z kotem w komplecie',0,.4],
+['phone','POCO X3 Pro',600,0,'',0,1,'Gra w Genshina bez zająknięcia. Pudełko i ładowarka w komplecie',0,.35],['phone','Google Pixel 6a',900,0,'',0,1,'У МЕНЯ ПИКСЕЛЬ ШЕСТЬ',0,.4],['phone','Samsung Galaxy S10+ (edycja femboy)',1000,0,'',0,1,'Różowe etui z uszkami, naklejki z kotkami i skarpetki w paski w komplecie',0,.4],['phone','Samsung Galaxy Note 7',1500,0,'',0,1,'Ostatnia sztuka, bateria na 100%. Jeszcze nie wybuchł',0,.3]);
+Object.defineProperty(CATS,'phone',{value:'Telefon',enumerable:false});
+const sp=p=>{const c=[];if(p[4])c.push(`<span class="sk s">${p[4]}</span>`);if(p[0]==='cpu'||p[0]==='gpu')c.push(`<span class="sk">${p[5]} W TDP</span>`);if(p[0]==='psu')c.push(`<span class="sk">${p[5]} W</span>`);return c.join('')};
+const TIERS=[['Biuro',4,1500],['Szkoła',6,2300],['Gaming',9,3600],['Streaming',12,5200],['Esport',15,8000]];
+const WHO=['Janusz','Grażyna','Kacper','Oskar','Zuzia','Mirek','Bożena','Seba','Wiesiek','Karyna'];
+const CITY=['Niepołomice','Kraków','Wieliczka','Bochnia','Tarnów','Katowice','Rzeszów'];
+const GOOD=['Sprawny, z faktury','Używany rok, działa idealnie','Gwarancja jeszcze jest','Wymiana na mocniejszy'];
+const MID=['Działał, nie mam jak sprawdzić','Z drugiej ręki, odbiór osobisty','Bez gwarancji, wszystko ok'];
+const BAD=['Brat zostawił, nie wiem czy chodzi','Po przeprowadzce, nie testowany','Okazja!!! Ostatnia cena, bez pytań','Zalane herbatą, chyba schło'];
+const IC={
+cpu:`<svg viewBox="0 0 48 48"><path d="M17 5v7M24 5v7M31 5v7M17 36v7M24 36v7M31 36v7M5 17h7M5 24h7M5 31h7M36 17h7M36 24h7M36 31h7" stroke="#c9a24a" stroke-width="2.5"/><rect x="11" y="11" width="26" height="26" rx="3" fill="#9aa5ae"/><rect x="16" y="16" width="16" height="16" rx="2" fill="#46525c"/><circle cx="14" cy="14" r="1.5" fill="#c9a24a"/></svg>`,
+mb:`<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="3" fill="#2f7d4f"/><rect x="10" y="10" width="14" height="14" fill="#cfd6db"/><rect x="13" y="13" width="8" height="8" fill="#46525c"/><path d="M32 8v20M36 8v20M40 8v20" stroke="#1b1f23" stroke-width="2.5"/><rect x="8" y="33" width="30" height="3" fill="#1b1f23"/><rect x="8" y="39" width="18" height="3" fill="#1b1f23"/></svg>`,
+ram:`<svg viewBox="0 0 48 48"><rect x="3" y="13" width="42" height="20" rx="2" fill="#1f6fb2"/><rect x="8" y="17" width="7" height="9" fill="#1b1f23"/><rect x="18" y="17" width="7" height="9" fill="#1b1f23"/><rect x="28" y="17" width="7" height="9" fill="#1b1f23"/><path d="M5 33v4M9 33v4M13 33v4M17 33v4M21 33v4M27 33v4M31 33v4M35 33v4M39 33v4M43 33v4" stroke="#c9a24a" stroke-width="2"/></svg>`,
+gpu:`<svg viewBox="0 0 48 48"><rect x="3" y="10" width="42" height="24" rx="3" fill="#2b3238"/><circle cx="16" cy="22" r="9" fill="#11161a"/><circle cx="34" cy="22" r="9" fill="#11161a"/><path d="M16 14v16M8 22h16M34 14v16M26 22h16" stroke="#8d99a3" stroke-width="3"/><circle cx="16" cy="22" r="2" fill="#d6001c"/><circle cx="34" cy="22" r="2" fill="#d6001c"/><path d="M8 34v5h18v-5" stroke="#c9a24a" stroke-width="2.5" fill="none"/></svg>`,
+psu:`<svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="30" rx="3" fill="#59636b"/><circle cx="22" cy="24" r="10" fill="#1b1f23"/><path d="M22 15v18M13 24h18" stroke="#8d99a3" stroke-width="3"/><circle cx="22" cy="24" r="2" fill="#8d99a3"/><rect x="37" y="15" width="4" height="5" fill="#e0b030"/><rect x="37" y="24" width="4" height="5" fill="#e0b030"/></svg>`,
+case:`<svg viewBox="0 0 48 48"><rect x="11" y="3" width="26" height="42" rx="3" fill="#3a444c"/><rect x="15" y="9" width="14" height="22" rx="1.5" fill="#0e2a33"/><path d="M17 14l9 4M17 22l9-3" stroke="#2fd6cb" stroke-width="2"/><circle cx="24" cy="38" r="2.5" fill="#8d99a3"/><path d="M15 44v2M33 44v2" stroke="#3a444c" stroke-width="3"/></svg>`};
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+let S;
+function fresh(){S={money:1500,day:1,rep:0,inv:[],slots:{},olx:[],orders:[],active:null,uid:1,tested:false,tab:'olx',cat:'all',pick:null,rigs:[],offers:{},seen:{}};fillOlx();fillOrders()}
+let ACC='';try{ACC=localStorage.getItem('zlomek_cur')||''}catch(e){}
+const accs=()=>{try{return JSON.parse(localStorage.getItem('zlomek_acc')||'[]')}catch(e){return[]}},setAccs=a=>{try{localStorage.setItem('zlomek_acc',JSON.stringify(a))}catch(e){}};
+const hsh=s=>{let h=5381;for(const c of String(s))h=(h*33^c.charCodeAt(0))>>>0;return h};
+function save(){if(!ACC)return;try{S.savedAt=Date.now();localStorage.setItem('zlomek:'+ACC,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem('zlomek:'+ACC);if(r){S=JSON.parse(r);return true}}catch(e){}return false}
+function fillOlx(){S.olx=(S.olx||[]).filter(l=>l.fav&&!l.off);for(let i=0;i<9;i++)S.olx.push(mkL());S.olx.push(mkJ())}
+function mkL(){const pi=rnd(JB),p=P[pi],risk=Math.random()*.45;
+return({id:S.uid++,pi,price:Math.round(p[2]*(.4+Math.random()*.35)),dead:Math.random()<risk,
+hint:risk<.12?pick(GOOD):risk<.28?pick(MID):pick(BAD),city:pick(CITY),tried:false})}
+function fillOrders(){while(S.orders.length<4){const t=pick(TIERS);S.orders.push({id:S.uid++,who:pick(WHO),type:t[0],req:t[1],pay:Math.round(t[2]*(.85+Math.random()*.3)/10)*10})}}
+function toast(m){const t=document.getElementById('toast');t.textContent=tr(m);t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+const zl=n=>n.toLocaleString('pl-PL')+' zł';
+const inv=id=>S.inv.find(i=>i.id===id);
+function chk(){const it={};for(const c in CATS)it[c]=S.slots[c]!=null?inv(S.slots[c]):null;
+const d=c=>it[c]?P[it[c].pi]:null,full=Object.values(it).every(Boolean),issues=[];
+if(!full)issues.push('Brakuje części');
+if(d('cpu')&&d('mb')&&d('cpu')[4]!==d('mb')[4])issues.push('Procesor ('+d('cpu')[4]+') nie pasuje do płyty ('+d('mb')[4]+')');
+const need=(d('cpu')?d('cpu')[5]:0)+(d('gpu')?d('gpu')[5]:0)+100;
+if(d('psu')&&d('psu')[5]<need)issues.push('Zasilacz za słaby: '+d('psu')[5]+' W, trzeba '+need+' W');
+const perf=['cpu','gpu','ram'].reduce((a,c)=>a+(d(c)?d(c)[3]:0),0);
+return{it,full,issues,perf,need}}
+const TINT={cpu:'#e3d6b8',mb:'#cfe3d4',ram:'#c9dcf0',gpu:'#d9d4e8',psu:'#dcdfe2',case:'#cfe5e3'};
+IC.phone=`<svg viewBox="0 0 48 48"><rect x="14" y="3" width="20" height="42" rx="4" fill="#2b3238"/><rect x="17" y="10" width="14" height="26" rx="1.5" fill="#1d6fb8"/><rect x="21" y="5.5" width="6" height="1.8" rx=".9" fill="#8d99a3"/><circle cx="24" cy="40" r="1.8" fill="#8d99a3"/></svg>`;TINT.phone='#f0d9c8';
+const HT=[100,130,155,115];
+const ANS={
+0:{ok:['Kupiłem mocniejszy zestaw','Robię porządki w piwnicy','Zbieram na nową konsolę','Zmieniam sprzęt na nowszy','Mało miejsca w mieszkaniu','Potrzebuję pieniędzy na czynsz','Przeprowadzka, wszystko wyprzedaję','Syn dostał nowy komputer, ten leży','Skończyłem z graniem, szkoda miejsca'],
+sh:['Nie mam czasu tego sprawdzać','Dostałem w pakiecie, nie wiem co z tym','Brat zostawił, mi niepotrzebne','Pilnie potrzebne pieniądze','Kolega zostawił w garażu, chcę się pozbyć']},
+1:{good:['Tak, sprawne, mogę pokazać','Działa bez zarzutu, sam zobaczysz','Jasne, wszystko ok','Chodziło do ostatniego dnia','Stan bardzo dobry, nic się nie dzieje','Używane rok, zero usterek'],
+liar:['Tak, działa bez zarzutu','Pełna sprawność, ręczę słowem','Nic mu nie jest, na 100%'],
+evasive:['No… kiedyś działało','Nie sprawdzałem, ale wygląda ok','Pewnie działa, nie mam jak odpalić','Nie wiem, nie mam czym sprawdzić','Różnie bywało, ale można naprawić','Wizualnie ok, reszty nie znam']},
+2:{yes:['Niech będzie, schodzę do ','Dobra, bierz za ','Ok, dla ciebie ','Stanęło na '],
+sold:['Przepraszam, ktoś już się zgłosił i bierze za pełną cenę','Przed chwilą sprzedane, sorry','Kolega już po niego jedzie, nie sprzedam'],
+no:['Cena już jest ostateczna, nie schodzę','Nie, to najniższa cena jaką mogę dać','Za tyle to sam bym nie kupił, nie schodzę','Nie ma mowy, mam innych chętnych']},
+3:['Spadaj, zboczeńcu! Blokuję cię.','Co ty wygadujesz?! Zgłaszam na policję!','Ty chyba sobie żartujesz. Blokada.','Żenada. Nie odpisuj mi więcej.']};
+let nextAt=Date.now()+60000;const tmText=()=>tr('Nowe ogłoszenia za 0:'+String(Math.max(0,Math.ceil((nextAt-Date.now())/1000))).padStart(2,'0'));
+const DICT=[['Warsztat','Warsztat'.replace('Warsztat','Варштат')],['Zlecenia klientów','Замувеня клиентув'],['Zlecenia','Замувеня'],['Dzień ','Дзень '],[' · reputacja ',' · репутация '],['Pokazano ','Показано '],[' ogłoszeń',' оглошеней'],['Najnowsze','Найновше'],['Cena rosnąco','Цена роснонцо'],['Cena malejąco','Цена малеёнцо'],['Wszystko','Вшистко'],['Ulubione','Улюбёне'],
+['Brak ogłoszeń. Zmień kategorię albo przejdź do następnego dnia.','Нема оглошеней. Змень категорию албо идь до наступного дня.'],[' godz. temu',' годзин тому'],[' min temu',' минут тому'],['przed chwilą','пшед хвилёй'],['na OLX od ','на OLX од '],['Rozmowa zakończona.','Розмова закончена.'],
+['Dlaczego sprzedajesz?','Дляцего спшедаёш?'],['Wszystko ok z towarem?','Вшистко ок з товарем?'],['Czy możesz obniżyć cenę?','Чи можеш обнижить цену?'],['A pokażesz mi tyłek?','А покажеш ми тылек?'],['>Kup<','>Купуй<'],
+['Nowe, z gwarancją','Новэ, з гварэнцьей'],['>Zlecenie<','>Замувенье<'],['Wybierz zlecenie w zakładce Zlecenia.','Выбери замувенье в закладце Замувеня.'],['Wymagana wydajność: ','Вымагана выдайность: '],['>Składanie<','>Складание<'],['— pusto —','— пусто —'],['>zdejmij<','>здэймий<'],['>wybierz<','>вибеж<'],['Z magazynu: ','З магазына: '],['Zamontuj','Замонтуй'],['Brak. Kup coś na OLX albo w Media Expert.','Нема. Купуй цось на OLX албо в Media Expert.'],['>Wydajność<','>Выдайность<'],['Pobór mocy: ok. ','Побур мочы: ок. '],['Brakuje części','Бракуе чензьци'],['nie pasuje do płyty','не пасуе до плиты'],['Zasilacz za słaby: ','Зазилач за слабы: '],[', trzeba ',', треба '],['Przetestowany, działa!','Пшетестован, джала!'],['Uruchom PC','Урухом PC'],['Oddaj klientowi','Оддай клиентови'],['Magazyn (','Магазын ('],['Pusto. Czas na zakupy.','Пусто. Час на закупы.'],[' · w zestawie',' · в зестави'],['Sprzedaj ','Спшедай '],
+['Wybrane','Выбране'],['>Wybierz<','>Выбеж<'],['Następny dzień (−40 zł za prąd)','Наступны дзень (−40 зл за прунд)'],['Zacznij od nowa','Зачни од нова'],[' zł',' зл'],['Biuro','Бюро'],['Szkoła','Школа'],
+['Procesor','Процесор'],['Płyta główna','Плита глувна'],['Pamięć RAM','Памьенць RAM'],['Karta graficzna','Карта графична'],['Zasilacz','Зазилач'],['Obudowa','Обудова'],['z biedry','з бедры'],['Szklana','Шкляна'],
+['Ustawienia','Устауненя'],['Język','Йензык'],['Motyw','Мотыв'],['>Auto<','>Авто<'],['>Jasny<','>Ясны<'],['>Ciemny<','>Чемны<'],['Wróć do gry','Вруч до гры'],
+['Za mało kasy','Замало касы'],['Kupione: ','Куплено: '],['. Odbiór osobisty!','. Одбур особисты!'],['Zakup w Media Expert: ','Закуп в Media Expert: '],['Sprzedane, ale klient wrócił z reklamacją. Reputacja −1','Спшедане, але клиент вруцил з реклямацьей. Репутация −1'],['Sprzedane','Спшедане'],['Zlecenie wybrane. Do warsztatu!','Замувенье выбране. До варштату!'],['Nie działa: ','Не джала: '],['. Do kosza.','. До коша.'],['Odpala! Wszystko działa.','Одпаля! Вшистко джала.'],['Najpierw wybierz zlecenie','Найпервей выбеж замувенье'],['Najpierw uruchom PC','Найпервей урухом PC'],['Za słaby: klient chciał wydajność ','Зашлабы: клиент хцял выдайность '],[' płaci ',' плаци '],[' + napiwek ',' + напивек '],[': nowe ogłoszenia na OLX',': нове оглошеня на OLX'],['Bankructwo! Zaczynasz od nowa.','Банкрутство! Зачынаш од нова.'],['Nowa gra','Нова гра'],['Dodano do ulubionych','Дадано до улюбёных'],['Usunięto z ulubionych','Усунёнто з улюбёных'],['Nowe ogłoszenia: ','Нове оглошеня: '],['Nowe ogłoszenie: ','Нове оглошене: '],['Nowe ogłoszenia za 0:','Нове оглошеня за 0:'],['Zapis gry','Запис гры'],['Autozapis co 10 s i po każdej akcji. Ostatni zapis: ','Автозапис ко 10 с и по кажды акцьи. Остатни запис: '],['Eksportuj zapis','Экспортуй запис'],['Wczytaj zapis','Вчитай запис'],['Wczytano zapis','Вчитано запис'],['Nieprawidłowy zapis','Неправидловы запис'],['Rzadkie zdarzenie! Sprzedawca nie zablokował :)','Рэдке здажене! Продавец не заблоковал :)'],
+['Kupiłem mocniejszy zestaw','Купил моцнейши зестав'],['Robię porządki w piwnicy','Робе пожондки в пивнице'],['Zbieram na nową konsolę','Збираю на нову консолю'],['Zmieniam sprzęt na nowszy','Зменяю спшент на новшы'],['Mało miejsca w mieszkaniu','Мало месца в мешканю'],['Potrzebuję pieniędzy na czynsz','Потшебую пенёндзув на чинш'],['Przeprowadzka, wszystko wyprzedaję','Пшепровадзка, вшистко выпшедаю'],['Syn dostał nowy komputer, ten leży','Сын достал новы компутер, тен лежы'],['Skończyłem z graniem, szkoda miejsca','Скончил з граням, шкода месца'],
+['Nie mam czasu tego sprawdzać','Не мам часу того спраздзать'],['Dostałem w pakiecie, nie wiem co z tym','Достал в пакеце, не вем цо з тым'],['Brat zostawił, mi niepotrzebne','Брат зоставил, ми непотшебне'],['Pilnie potrzebne pieniądze','Пильне потшебне пенёндзе'],['Kolega zostawił w garażu, chcę się pozbyć','Колега зоставил в гаражу, хце ся позбыць'],
+['Tak, sprawne, mogę pokazać','Так, справне, могу показаць'],['Działa bez zarzutu, sam zobaczysz','Джала без зажуту, сам збачиш'],['Jasne, wszystko ok','Ясне, вшистко ок'],['Chodziło do ostatniego dnia','Ходзило до остатнего дня'],['Stan bardzo dobry, nic się nie dzieje','Стан бардо добры, ниц ся не дзее'],['Używane rok, zero usterek','Ужываны рок, зеро устерек'],['Tak, działa bez zarzutu','Так, джала без зажуту'],['Pełna sprawność, ręczę słowem','Пелна справность, ренчэ словем'],['Nic mu nie jest, na 100%','Ниц ему не есть, на 100%'],['No… kiedyś działało','Но… кедысь джало'],['Nie sprawdzałem, ale wygląda ok','Не спраздзал, але выглёнда ок'],['Pewnie działa, nie mam jak odpalić','Певне джала, не мам як одпалиць'],['Nie wiem, nie mam czym sprawdzić','Не вем, не мам чым спраздзиць'],['Różnie bywało, ale można naprawić','Рузне бывало, але можна напраить'],['Wizualnie ok, reszty nie znam','Визуально ок, решты не знам'],
+['Niech będzie, schodzę do ','Нех бендзе, схожу до '],['Dobra, bierz za ','Добра, бежь за '],['Ok, dla ciebie ','Ок, для чебе '],['Stanęło na ','Станело на '],['Przepraszam, ktoś już się zgłosił i bierze za pełną cenę','Пшепрашам, ктось уж ся згласил и беже за пелну цену'],['Przed chwilą sprzedane, sorry','Пшед хвилёй спшедане, сорры'],['Kolega już po niego jedzie, nie sprzedam','Колега уж по него едзе, не спшедам'],['Cena już jest ostateczna, nie schodzę','Цена уж есть остатечна, не сходзе'],['Nie, to najniższa cena jaką mogę dać','Не, то найнижша цена яку могэ дачь'],['Za tyle to sam bym nie kupił, nie schodzę','За тыле то сам бым не купил, не сходзе'],['Nie ma mowy, mam innych chętnych','Не ма мовы, мам иных хентных'],
+['Spadaj, zboczeńcu! Blokuję cię.','Спадай, збоченьцу! Блокуе чье.'],['Co ty wygadujesz?! Zgłaszam na policję!','Цо ты выгадуеш?! Згласзам на полицью!'],['Ty chyba sobie żartujesz. Blokada.','Ты хыба собе жартуеш. Блокада.'],['Żenada. Nie odpisuj mi więcej.','Женада. Не одписуй ми вьенцей.'],['Proszę bardzo, zdjęcie wysłane. To tylko brzoskwinia, nie bądź dziwny.','Прошем бардо, здьенче высланэ. То тылько бжоскфиня, не бондж дзивны.'],
+['Sprawny, z faktury','Справны, з фактуры'],['Używany rok, działa idealnie','Ужываны рок, джала идеальне'],['Gwarancja jeszcze jest','Гваранцья еще есть'],['Wymiana na mocniejszy','Вымяна на моцнейши'],['Działał, nie mam jak sprawdzić','Джал, не мам як спраздзиць'],['Z drugiej ręki, odbiór osobisty','З другей рэнки, одбур особисты'],['Bez gwarancji, wszystko ok','Без гваранцьи, вшистко ок'],['Brat zostawił, nie wiem czy chodzi','Брат зоставил, не вем чи ходзи'],['Po przeprowadzce, nie testowany','По пшепровадзце, не тестован'],['Okazja!!! Ostatnia cena, bez pytań','Оказья!!! Остатня цена, без питань'],['Zalane herbatą, chyba schnęło','Залане гербатой, хыба схло'],['Gotówka','Готувка'],['Reputacja','Репутация'],['Złożone PC','Зложоне PC'],['Rzeczy w magazynie','Жечи в магазыне'],['Wartość rzeczy','Вартость жечи'],['Ulubione ogłoszenia','Улюбёне оглошеня'],['Twoje rzeczy','Твое жечи'],['Początkujący','Початкуёнцы'],['Złomiarz','Зломяж'],['Majster','Майстер'],['Janusz Biznesu','Януш Бизнесу'],[' · dzień ',' · дзень '],['Nic nie masz. Zajrzyj na OLX albo do Media Expert.','Ниц не маш. Загляни на OLX албо до Media Expert.'],['Do warsztatu','До варштату'],[' · rarytas',' · раритас'],['Rarytasy','Раритасы'],['Osiągnięcia','Осёнгнёнця'],['Pierwszy zakup','Первшы закуп'],['Kupiłeś swoją pierwszą rzecz','Купил свою первшу жеч'],['Pierwszy rarytas','Первшы раритас'],['Sprzedawca: oho, pierwszy rarytas w kolekcji!','Продавец: охо, первшы раритас в коллекцьи!'],['Kolekcjoner telefonów','Колекцёнер телефонув'],['Kupiłeś telefon do kolekcji','Купил телефон до коллекцьи'],['Pierwszy komputer','Первшы компутер'],['Oddałeś pierwszy PC klientowi','Оддал первшы PC клиентови'],['Zablokowany','Заблокован'],['Sprzedawca zablokował cię za głupie pytanie','Продавец заблоковал чье за глупе питане'],['Brzoskwiniowy los','Бжоскфиновы лос'],['Trafiłeś 1% szansy na brzoskwinię','Трафил 1% шансы на бжоскфиню'],['Znany w okolicy','Знаны в околицы'],['Osiągnij reputację 5','Осёнгний репутацью 5'],['Mały biznes','Малы бизнес'],['Miej 5000 zł w gotówce','Мей 5000 зл в готувце'],['Złota kolekcja','Золота колекцья'],['Miej 3 rarytasy naraz','Мей 3 раритасы нараз'],['Kolekcjoner rarytasów','Колекцёнер раритасув'],['Zbierz wszystkie telefony','Збеж вшистке телефоны'],['Zbierz wszystkie rarytasy','Збеж вшистке раритасы'],['Masz ','Маш ']];
+DICT.sort((a,b)=>b[0].length-a[0].length);
+function tr(h){if(S.lang!=='ru')return h;for(const[a,b]of DICT)h=h.split(a).join(b);return h}
+function applyTheme(){const r=document.documentElement,t=S.theme||'auto';if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)}
+function setView(){const L=S.lang||'pl',T=S.theme||'auto',b=(a,id,on,t)=>`<button class="b ${on?'':'g'}" data-a="${a}" data-id="${id}">${t}</button>`;
+return `<h2>Ustawienia</h2><div class="card"><div class="nm">Język</div><div class="btns">${b('lang','pl',L==='pl','Polski')}${b('lang','ru',L==='ru','Русский (z polskim akcentem)')}</div></div><div class="card"><div class="nm">Motyw</div><div class="btns">${b('theme','auto',T==='auto','Auto')}${b('theme','light',T==='light','Jasny')}${b('theme','dark',T==='dark','Ciemny')}</div></div><div class="card row"><div><div class="mu">Konto</div><div class="nm">${ACC}</div></div><button class="b g" data-a="logout">Zmień konto</button></div><div class="card"><div class="nm">Zapis gry</div><div class="mu">Autozapis co 10 s i po każdej akcji. Ostatni zapis: ${S.savedAt?new Date(S.savedAt).toLocaleTimeString('pl-PL'):'—'}</div><div class="btns"><button class="b g" data-a="exp">Eksportuj zapis</button><button class="b g" data-a="imp">Wczytaj zapis</button></div><textarea class="ta" id="sv" spellcheck="false"></textarea></div><div class="btns"><button class="b g" data-a="reset">Zacznij od nowa</button></div><div class="btns"><button class="b" data-a="back">Wróć do gry</button></div>`}
+const ago=l=>{if(!l.t)return(l.id%23+1)+' godz. temu';const m=Math.floor((Date.now()-l.t)/6e4);return m<1?'przed chwilą':m<60?m+' min temu':Math.floor(m/60)+' godz. temu'};
+const QS=['Dlaczego sprzedajesz?','Wszystko ok z towarem?','Czy możesz obniżyć cenę?','A pokażesz mi tyłek?'];
+function chatView(s){const lg=s.log||[];
+let h='<div class="cht">'+lg.map(m=>`<div class="bu me">${QS[m[0]]}</div><div class="bu sl">${m[1]===null?'…':m[1]}</div>`).join('')+'</div>';
+if(s.off)return h+'<div class="mu">Rozmowa zakończona.</div>';
+return h+'<div class="qs">'+QS.map((q,i)=>lg.some(m=>m[0]===i)?'':`<button class="b g" data-a="ask" data-id="${s.id}" data-q="${i}" ${lg.some(m=>m[1]===null)?'disabled':''}>${q}</button>`).join('')+'</div>'}
+function olxView(){
+const oc=S.ocat||'all',so=S.sort||0;
+let L=S.olx.filter(l=>(!l.off||l.id===S.sel)&&(oc==='all'||(oc==='fav'?l.fav:oc==='rare'?P[l.pi][6]:P[l.pi][0]===oc)));
+if(so===1)L=[...L].sort((a,b)=>a.price-b.price);if(so===2)L=[...L].sort((a,b)=>b.price-a.price);
+let h=`<div class="loc row"><b>📍 Kraków, Polska</b><span class="tmr" id="tm">${tmText()}</span></div><div class="chips">`+['all','fav','rare',...Object.keys(CATS)].map(c=>`<button class="chip ${oc===c?'on':''}" data-a="ocat" data-id="${c}">${c==='all'?'Wszystko':c==='fav'?'♥ Ulubione':c==='rare'?'★ Rarytasy ('+S.olx.filter(x=>P[x.pi][6]&&!x.off).length+')':CATS[c]}</button>`).join('')+`</div><div class="row mu" style="margin:4px 0 10px"><span>Pokazano ${L.length} ogłoszeń</span><button class="sortb" data-a="sort">${['Najnowsze','Cena rosnąco','Cena malejąco'][so]} ⇅</button></div><div class="mas">`;
+L.forEach(l=>{const p=P[l.pi];h+=`<div class="tile${p[6]?' rr':''}" data-a="open" data-id="${l.id}"><div class="img" style="background:${TINT[p[0]]};height:${HT[l.id%4]}px">${IC[p[0]]}<button class="hrt ${l.fav?'on':''}" data-a="fav" data-id="${l.id}">${l.fav?'♥':'♡'}</button></div><div class="tx"><div class="nm">${p[1]}</div><div>${sp(p)}</div><div class="pr">${zl(l.price)}</div><div class="mu">${l.hint}</div><div class="mu" style="margin-top:3px">${l.city} · ${ago(l)}</div></div></div>`});
+h+='</div>';
+if(!L.length)h+='<div class="card mu">Brak ogłoszeń. Zmień kategorię albo przejdź do następnego dnia.</div>';
+const s=S.olx.find(x=>x.id===S.sel);
+if(s){const p=P[s.pi];h+=`<div class="sheetbg" data-a="close"></div><div class="sheet${p[6]?' rr':''}"><div class="img" style="background:${TINT[p[0]]};height:90px">${IC[p[0]]}<button class="hrt ${s.fav?'on':''}" data-a="fav" data-id="${s.id}">${s.fav?'♥':'♡'}</button></div><div class="row" style="margin-top:10px"><span class="nm" style="font-size:17px">${p[1]}</span><span class="pr"${p[6]?'':' style="color:var(--olx)"'}>${zl(s.price)}</span></div><div>${sp(p)}</div><div class="mu">${CATS[p[0]]} · ${s.city} · ${ago(s)}</div><div class="row" style="justify-content:flex-start;gap:8px;margin:6px 0"><span class="av">${WHO[s.id%WHO.length][0]}</span><span class="mu">${WHO[s.id%WHO.length]}, na OLX od ${2015+s.id%9}</span></div><p class="hint">„${s.hint}”</p>${chatView(s)}<div class="btns"><button class="b o" data-a="buy" data-id="${s.id}" ${s.off?'disabled':''}>Kup</button></div></div>`}
+return h}
+const AC=[['buy','Pierwszy zakup','Kupiłeś swoją pierwszą rzecz'],['rare','Pierwszy rarytas','Sprzedawca: oho, pierwszy rarytas w kolekcji!'],['phones','Kolekcjoner telefonów','Zbierz wszystkie telefony',()=>[colN(p=>p[0]==='phone'),P.filter(p=>p[0]==='phone').length]],['allrare','Kolekcjoner rarytasów','Zbierz wszystkie rarytasy',()=>[colN(()=>true),P.filter(p=>p[6]).length]],['pc','Pierwszy komputer','Oddałeś pierwszy PC klientowi'],['block','Zablokowany','Sprzedawca zablokował cię za głupie pytanie'],['peach','Brzoskwiniowy los','Trafiłeś 1% szansy na brzoskwinię'],['rep','Znany w okolicy','Osiągnij reputację 5',()=>[Math.max(0,Math.min(5,S.rep)),5]],['rich','Mały biznes','Miej 5000 zł w gotówce',()=>[Math.min(5000,S.money),5000]],['gold3','Złota kolekcja','Miej 3 rarytasy naraz',()=>[Math.min(3,S.inv.filter(i=>P[i.pi][6]).length),3]],['miner','Pierwsza koparka','Zostaw komputer na kopanie'],['trade','Pierwszy handel','Dokończ transakcję z graczem'],['os','Instalator','Zainstaluj pierwszy system na PC']];
+const pg=a=>{if(!a[3])return'';const[h,n]=a[3]();return`<div class="mu"><b>Masz ${h} / ${n}</b></div>`};
+function unlock(id){S.ach=S.ach||{};if(S.ach[id])return;S.ach[id]=1;const a=AC.find(x=>x[0]===id);setTimeout(()=>toast('🏆 '+a[1]+': '+a[2]),1800)}
+function colN(f){return Object.keys(S.col||{}).filter(k=>f(P[k])).length}
+function chkAch(){S.col=S.col||{};S.inv.forEach(i=>{if(P[i.pi][6])S.col[i.pi]=1});
+if(S.money>=5000)unlock('rich');if(S.rep>=5)unlock('rep');if(S.inv.filter(i=>P[i.pi][6]).length>=3)unlock('gold3');
+if(colN(p=>p[0]==='phone')>=P.filter(p=>p[0]==='phone').length)unlock('phones');if(colN(()=>true)>=P.filter(p=>p[6]).length)unlock('allrare')}
+function loginView(){document.getElementById('nav').style.display='none';
+let h='<h2>Konto</h2>'+accs().map(a=>`<div class="card row"><div><div class="nm">${a.n}</div><div class="mu">${a.p?'PIN wpisz w polu poniżej':'bez PIN'}</div></div><button class="b o" data-a="login" data-id="${a.n}">Zaloguj</button></div>`).join('');
+h+=`<h2>Nowe konto</h2><div class="card"><input class="ta" style="height:auto;font:14px sans-serif;margin:0 0 8px" id="nk" maxlength="16" placeholder="Nick"><input class="ta" style="height:auto;font:14px sans-serif;margin:0" id="pn" type="password" maxlength="8" placeholder="PIN (opcjonalnie)"><div class="btns"><button class="b" data-a="newacc">Utwórz konto</button></div><div class="mu" style="margin-top:6px">Konta są zapisane na tym telefonie. PIN chroni tylko przed przypadkowym wejściem.</div></div>`;
+document.getElementById('main').innerHTML=tr(h)}
+const enc=o=>{const p=JSON.stringify(o);return 'ZT1:'+btoa(unescape(encodeURIComponent(JSON.stringify({p,s:hsh(p+'zlomek')}))))};
+const dec=t=>{try{const w=JSON.parse(decodeURIComponent(escape(atob(String(t).trim().replace(/^ZT1:/,'')))));if(hsh(w.p+'zlomek')!==w.s)return null;return JSON.parse(w.p)}catch(e){return null}};
+const setTA=v=>{const t=document.getElementById('tc');if(t){t.value=v;t.select()}};
+function tradeView(){const o=Object.values(S.offers||{}),free=S.inv.filter(i=>!Object.values(S.slots).includes(i.id));
+let h='<h2>Handel z graczami</h2><div class="card"><div class="mu">Wystaw przedmiot i wyślij znajomemu kod. On wczytuje go u siebie, płaci i odsyła ci kod potwierdzenia, a ty go wczytujesz i dostajesz pieniądze. Kody działają między telefonami, bez internetu.</div><textarea class="ta" id="tc" spellcheck="false" placeholder="Tu wklej kod"></textarea><div class="btns"><button class="b o" data-a="impt">Wczytaj kod</button></div></div><h2>Twoje oferty ('+o.length+')</h2>';
+if(!o.length)h+='<div class="card mu">Brak aktywnych ofert.</div>';
+o.forEach(f=>{h+=`<div class="card row"><div style="flex:1"><div class="nm">${P[f.pi][1]}</div><div class="mu">${zl(f.price)}</div></div><button class="b g" data-a="showc" data-id="${f.oid}">Kod</button><button class="b g" data-a="cancel" data-id="${f.oid}">Anuluj</button></div>`});
+h+='<h2>Wystaw przedmiot</h2><div class="card row"><span class="mu">Cena oferty (zł)</span><input id="pr" type="number" min="0" value="100" class="ta" style="width:110px;height:auto;margin:0;font:14px sans-serif"></div>';
+if(!free.length)h+='<div class="card mu">Nie masz wolnych przedmiotów.</div>';
+free.forEach(i=>{h+=`<div class="card row"><div style="flex:1"><div class="nm">${P[i.pi][1]}</div></div><button class="b" data-a="offer" data-id="${i.id}">Wystaw</button></div>`});
+return h}
+const OSL=[['Windows 11',150,25,'win',16],['Windows 10',120,20,'win',8],['Linux Mint',0,10,'lin',0]];
+const sig=()=>JSON.stringify(S.slots);
+const osOk=()=>!!(S.os&&S.os.sig===sig()&&S.os.done&&S.os.drv);
+function osTick(){const o=S.os;if(!o||o.sig!==sig())return;const n=Date.now();let ch=false;
+if(!o.done&&n>=o.t0+o.dur){o.done=true;ch=true;unlock('os');toast('System zainstalowany!')}
+if(o.done&&o.t1&&!o.drv&&n>=o.t1+6000){o.drv=true;ch=true;toast('Sterowniki zainstalowane!')}
+if(ch&&S.tab==='work')render();
+const b=document.getElementById('dlb');if(b){const p=o.done?(o.t1?Math.min(100,(n-o.t1)/60):100):Math.min(100,(n-o.t0)/o.dur*100);b.style.width=p+'%';const t=document.getElementById('dlt');if(t)t.textContent=Math.floor(p)+'%'}}
+function osView(){const o=S.os&&S.os.sig===sig()?S.os:null;let h='<h2>System</h2>';
+if(!S.tested)return h+'<div class="card mu">Najpierw uruchom PC, potem zainstaluj system.</div>';
+if(!o)return h+'<div class="card">'+OSL.map(x=>`<div class="row" style="margin-bottom:8px"><div><div class="nm">${x[0]}</div><div class="mu">${x[1]?zl(x[1]):'za darmo'} · pobieranie ${x[2]} s${x[4]?' · min. '+x[4]+' GB RAM':''}</div></div><button class="b g" data-a="os" data-id="${x[0]}">Pobierz</button></div>`).join('')+'</div>';
+const n=Date.now(),p=o.done?(o.t1?Math.min(100,(n-o.t1)/60):100):Math.min(100,(n-o.t0)/o.dur*100);
+if(o.drv)return h+`<div class="card good"><b>✔ ${o.name} i sterowniki gotowe</b></div>`;
+if(o.done&&!o.t1)return h+`<div class="card"><div class="nm">✔ ${o.name} zainstalowany</div><div class="btns"><button class="b o" data-a="drv">Zainstaluj sterowniki (6 s)</button></div></div>`;
+return h+`<div class="card"><div class="nm">${o.done?'Sterowniki':'Pobieranie: '+o.name}</div><div class="mu" id="dlt">${Math.floor(p)}%</div><div class="bar"><i id="dlb" style="width:${p}%"></i></div></div>`}
+function mine(){const n=Date.now(),dt=Math.min(720,Math.max(0,(n-(S.lastMine||n))/60000));S.lastMine=n;(S.rigs||[]).forEach(r=>{r.pend=(r.pend||0)+dt*r.rate})}
+const pend=()=>(S.rigs||[]).reduce((a,r)=>a+(r.pend||0),0);
+function rigView(){const R=S.rigs||[];let h='<h2>Koparki ('+R.length+')</h2>';
+if(!R.length)h+='<div class="card mu">Złóż komputer, uruchom go i wybierz "Zostaw jako koparkę". Zarabia też gdy nie grasz (do 12 godz.).</div>';
+else{h+=`<div class="card row"><div><div class="mu">Nagromadzone</div><div class="nm" style="font-size:17px"><span id="mp">${zl(Math.floor(pend()))}</span></div></div><button class="b o" data-a="collect">Odbierz</button></div>`;
+R.forEach(r=>{h+=`<div class="card row"><div style="flex:1"><div class="nm">${r.name}</div><div class="mu">+${r.rate.toFixed(2)} zł/min netto</div></div><button class="b g" data-a="strip" data-id="${r.id}">Rozbierz</button></div>`})}
+return h}
+function profView(){const v=S.inv.reduce((a,i)=>a+Math.round(P[i.pi][2]*.45),0),rk=S.rep<3?'Początkujący':S.rep<8?'Złomiarz':S.rep<15?'Majster':'Janusz Biznesu',fv=S.olx.filter(l=>l.fav).length,st=(n,t)=>`<div class="card" style="margin:0;text-align:center"><div class="nm" style="font-size:16px">${n}</div><div class="mu">${t}</div></div>`;
+let h=`<div class="row" style="justify-content:flex-start;gap:12px;margin-bottom:12px"><span class="av" style="width:54px;height:54px;font-size:24px">${(ACC||'J')[0].toUpperCase()}</span><div><div class="nm" style="font-size:17px">${ACC||'Janusz Złomek'}</div><div class="mu">${rk} · dzień ${S.day}</div></div></div><div class="stg">${st(zl(S.money),'Gotówka')}${st(S.rep,'Reputacja')}${st(S.built||0,'Złożone PC')}${st(S.inv.length,'Rzeczy w magazynie')}${st(zl(v),'Wartość rzeczy')}${st(fv,'Ulubione ogłoszenia')}</div><h2>Osiągnięcia (${Object.keys(S.ach||{}).length}/${AC.length})</h2>${AC.map(a=>S.ach&&S.ach[a[0]]?`<div class="card rr" style="margin-bottom:6px"><div class="nm">🏆 ${a[1]}</div><div class="mu">${a[2]}</div>${pg(a)}</div>`:`<div class="card" style="margin-bottom:6px;opacity:.55"><div class="nm">🔒 ${a[1]}</div><div class="mu">${a[3]?a[2]:'???'}</div>${pg(a)}</div>`).join('')}<h2>Twoje rzeczy (${S.inv.length})</h2>`;
+if(!S.inv.length)h+='<div class="card mu">Nic nie masz. Zajrzyj na OLX albo do Media Expert.</div>';
+S.inv.forEach(i=>{const p=P[i.pi],u=Object.values(S.slots).includes(i.id);h+=`<div class="card row${p[6]?' rr':''}"><span class="ph">${IC[p[0]]}</span><div style="flex:1"><div class="nm">${p[1]}</div><div>${sp(p)}</div><div class="mu">${CATS[p[0]]}${u?' · w zestawie':''}${p[6]?' · rarytas':''}</div></div><span class="pr">${zl(Math.round(p[2]*.45))}</span></div>`});
+return h+'<div class="btns"><button class="b" data-a="goto" data-id="work">Do warsztatu</button></div>'}
+function render(){if(!ACC){loginView();return}document.getElementById('nav').style.display='';
+document.getElementById('money').textContent=tr(zl(S.money));
+document.getElementById('sub').textContent=tr('Dzień '+S.day+' · reputacja '+S.rep)+' · '+ACC;
+document.querySelectorAll('nav button').forEach(b=>{b.dataset.pl=b.dataset.pl||b.textContent;b.textContent=tr(b.dataset.pl);b.classList.toggle('on',b.dataset.t===S.tab)});
+const m=document.getElementById('main');let h='';
+if(S.tab==='olx'){h+=olxView()}
+if(S.tab==='me'){h+='<h2>Nowe, z gwarancją</h2><div class="chips">'+['all',...Object.keys(CATS)].map(c=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-id="${c}">${c==='all'?'Wszystko':CATS[c]}</button>`).join('')+'</div>';
+P.forEach((p,i)=>{if(p[6]||S.cat!=='all'&&S.cat!==p[0])return;const pr=Math.round(p[2]*1.15);
+h+=`<div class="card me"><div class="row"><span class="ph">${IC[p[0]]}</span><div style="flex:1"><div class="nm">${p[1]}</div><div class="mu">${CATS[p[0]]}</div><div>${sp(p)}</div></div><div style="text-align:right"><div class="pr">${zl(pr)}</div><button class="b m" style="margin-top:5px" data-a="bme" data-id="${i}">Kup</button></div></div></div>`})}
+if(S.tab==='work'){const c=chk(),o=S.orders.find(x=>x.id===S.active);
+h+='<h2>Zlecenie</h2>'+(o?`<div class="card"><div class="row"><span class="nm">${o.who}: ${o.type}</span><span class="pr">${zl(o.pay)}</span></div><div class="mu">Wymagana wydajność: ${o.req}</div></div>`:'<div class="card mu">Wybierz zlecenie w zakładce Zlecenia.</div>');
+h+='<h2>Składanie</h2>';
+for(const k in CATS){const it=c.it[k];h+=`<button class="slot ${it?'full':''} ${S.pick===k?'sel':''}" data-a="slot" data-id="${k}"><span class="ph">${IC[k]}</span><span style="flex:1"><span class="mu">${CATS[k]}</span><br><b>${it?P[it.pi][1]:'— pusto —'}</b>${it?'<div>'+sp(P[it.pi])+'</div>':''}</span><span class="mu">${it?'zdejmij':'wybierz'}</span></button>`}
+if(S.pick){const L=S.inv.filter(i=>P[i.pi][0]===S.pick&&!Object.values(S.slots).includes(i.id));
+h+=`<div class="card"><div class="nm">Z magazynu: ${CATS[S.pick]}</div>`+(L.length?L.map(i=>`<div class="row" style="margin-top:8px"><span>${P[i.pi][1]}</span><button class="b g" data-a="put" data-id="${i.id}">Zamontuj</button></div>`).join(''):'<div class="mu">Brak. Kup coś na OLX albo w Media Expert.</div>')+'</div>'}
+const pf=o?Math.min(100,c.perf/o.req*100):0;
+h+=`<div class="card"><div class="row"><span>Wydajność</span><b class="${o&&c.perf>=o.req?'good':''}">${c.perf}${o?' / '+o.req:''}</b></div><div class="bar"><i style="width:${pf}%"></i></div>
+<div class="mu" style="margin-top:8px">Pobór mocy: ok. ${c.need} W</div>`+c.issues.map(x=>`<div class="bad">${x}</div>`).join('')+(S.tested?'<div class="good">Przetestowany, działa!</div>':'')+
+`<div class="btns"><button class="b" data-a="test">Uruchom PC</button><button class="b o" data-a="deliver">Oddaj klientowi</button></div><div class="btns"><button class="b g" data-a="rig">Zostaw jako koparkę</button></div></div>`;
+h+=osView();h+=rigView();h+='<h2>Magazyn ('+S.inv.length+')</h2>';
+if(!S.inv.length)h+='<div class="card mu">Pusto. Czas na zakupy.</div>';
+S.inv.forEach(i=>{const p=P[i.pi],used=Object.values(S.slots).includes(i.id);h+=`<div class="card row${p[6]?' rr':''}"><span class="ph">${IC[p[0]]}</span><div style="flex:1"><div class="nm">${p[1]}</div><div>${sp(p)}</div><div class="mu">${CATS[p[0]]}${used?' · w zestawie':''}</div></div><button class="b g" data-a="sell" data-id="${i.id}" ${used?'disabled':''}>Sprzedaj ${zl(Math.round(p[2]*.45))}</button></div>`})}
+if(S.tab==='ord'){h+='<h2>Zlecenia klientów</h2>';
+S.orders.forEach(o=>{h+=`<div class="card"><div class="row"><span class="nm">${o.who}: ${o.type}</span><span class="pr" style="color:var(--gold)">${zl(o.pay)}</span></div><div class="mu">Wymagana wydajność: ${o.req}</div><div class="btns"><button class="b ${S.active===o.id?'':'g'}" data-a="take" data-id="${o.id}">${S.active===o.id?'Wybrane':'Wybierz'}</button></div></div>`});
+h+='<div class="btns"><button class="b" data-a="day">Następny dzień (−40 zł za prąd)</button></div><div class="btns"><button class="b g" data-a="reset">Zacznij od nowa</button></div>'}
+if(S.tab==='set'){h+=setView()}
+if(S.tab==='prof'){h+=profView()}
+if(S.tab==='trade'){h+=tradeView()}
+m.innerHTML=tr(h);chkAch();save()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],nav button');if(!t)return;
+if(t.dataset.t){S.tab=t.dataset.t;S.pick=null;S.sel=null;render();document.getElementById('main').scrollTop=0;return}
+const a=t.dataset.a,id=t.dataset.id;
+if(a==='cat'){S.cat=id}
+else if(a==='ask'){const l=S.olx.find(x=>x.id==id),q=+t.dataset.q;if(!l||l.off)return;l.log=l.log||[];if(l.log.some(m=>m[0]===q))return;
+const en=[q,null];l.log.push(en);render();
+setTimeout(()=>{let r;
+if(q===0)r=pick(l.dead&&Math.random()<.5?ANS[0].sh:ANS[0].ok);
+else if(q===1)r=pick(l.dead?(Math.random()<.6?ANS[1].evasive:ANS[1].liar):ANS[1].good);
+else if(q===2){const x=Math.random();if(x<.5){l.price=Math.round(l.price*.85);r=pick(ANS[2].yes)+zl(l.price)}else if(x<.75){r=pick(ANS[2].sold);l.off=true}else r=pick(ANS[2].no)}
+else if(Math.random()<.01){r='🍑 Proszę bardzo, zdjęcie wysłane. To tylko brzoskwinia, nie bądź dziwny.';toast('Rzadkie zdarzenie! Sprzedawca nie zablokował :)');unlock('peach')}
+else{r=pick(ANS[3]);l.off=true;unlock('block')}
+en[1]=r;render()},700);return}
+else if(a==='set'){S.tab='set';S.pick=null;S.sel=null}else if(a==='prof'){S.tab='prof';S.pick=null;S.sel=null}else if(a==='trade'){S.tab='trade';S.pick=null;S.sel=null}
+else if(a==='newacc'){const n=(document.getElementById('nk').value||'').trim().slice(0,16),p=document.getElementById('pn').value||'';
+if(n.length<2)return toast('Nick min. 2 znaki');if(accs().some(x=>x.n.toLowerCase()===n.toLowerCase()))return toast('Taki nick już istnieje');
+setAccs([...accs(),{n,p:p?hsh(p):0}]);ACC=n;try{localStorage.setItem('zlomek_cur',n)}catch(e){}fresh();S.ocat='all';S.sort=0;S.sel=null;mine()}
+else if(a==='login'){const x=accs().find(y=>y.n===id),p=document.getElementById('pn').value||'';
+if(!x)return;if(x.p&&hsh(p)!==x.p)return toast('Zły PIN');ACC=id;try{localStorage.setItem('zlomek_cur',id)}catch(e){}if(!load())fresh();S.ocat=S.ocat||'all';S.sort=S.sort||0;S.sel=null;mine();applyTheme()}
+else if(a==='logout'){save();ACC='';try{localStorage.removeItem('zlomek_cur')}catch(e){}fresh()}
+else if(a==='offer'){const i=inv(+id);if(!i||Object.values(S.slots).includes(i.id))return;const price=Math.max(0,Math.round(+document.getElementById('pr').value||0));
+const oid=ACC+'-'+Date.now().toString(36)+rnd(999);S.offers=S.offers||{};S.offers[oid]={oid,pi:i.pi,dead:!!i.dead,price};S.inv=S.inv.filter(x=>x!==i);
+render();setTA(enc({t:'offer',oid,from:ACC,pi:i.pi,dead:!!i.dead,price}));toast('Oferta gotowa. Skopiuj kod i wyślij znajomemu');return}
+else if(a==='showc'){const f=S.offers[id];render();setTA(enc({t:'offer',oid:id,from:ACC,pi:f.pi,dead:f.dead,price:f.price}));return}
+else if(a==='cancel'){const f=S.offers[id];if(f){S.inv.push({id:S.uid++,pi:f.pi,dead:f.dead});delete S.offers[id];toast('Oferta anulowana, przedmiot wrócił')}}
+else if(a==='impt'){const o=dec(document.getElementById('tc').value);S.seen=S.seen||{};
+if(!o||!o.t||(o.pi!==undefined&&!P[o.pi]))return toast('Nieprawidłowy kod');
+if(o.t==='offer'){if(o.from===ACC)return toast('To twoja własna oferta');if(S.seen[o.oid])return toast('Ten kod był już wczytany');if(S.money<o.price)return toast('Za mało kasy');
+S.money-=o.price;S.inv.push({id:S.uid++,pi:o.pi,dead:!!o.dead});S.seen[o.oid]=1;unlock('trade');
+render();setTA(enc({t:'receipt',oid:o.oid,to:o.from,price:o.price}));toast('Kupione: '+P[o.pi][1]+'. Wyślij kod potwierdzenia sprzedawcy');return}
+if(o.t==='receipt'){const f=(S.offers||{})[o.oid];if(o.to!==ACC||!f)return toast('Ten kod nie pasuje do żadnej oferty');S.money+=f.price;delete S.offers[o.oid];unlock('trade');toast('Sprzedane! +'+zl(f.price))}}
+else if(a==='rig'){mine();const c=chk();if(!S.tested)return toast('Najpierw uruchom PC');if(!osOk())return toast('Zainstaluj system i sterowniki');
+const g=P[c.it.gpu.pi],u=P[c.it.cpu.pi],rate=Math.max(.05,g[3]*.6+u[3]*.15-c.need/100*.08);
+S.rigs=S.rigs||[];S.rigs.push({id:S.uid++,name:u[1]+' + '+g[1],rate,pend:0,parts:Object.values(c.it).map(i=>({pi:i.pi}))});
+Object.values(c.it).forEach(i=>S.inv=S.inv.filter(x=>x!==i));S.slots={};S.tested=false;S.os=null;unlock('miner');toast('Koparka działa: +'+rate.toFixed(2)+' zł/min')}
+else if(a==='os'){const x=OSL.find(y=>y[0]===id),c=chk();if(!S.tested)return toast('Najpierw uruchom PC');
+if(x[4]&&P[c.it.ram.pi][3]<(x[4]===16?2:1))return toast(x[0]+' wymaga min. '+x[4]+' GB RAM');
+if(S.money<x[1])return toast('Za mało kasy');S.money-=x[1];S.os={name:x[0],type:x[3],sig:sig(),t0:Date.now(),dur:x[2]*1000,done:false,t1:0,drv:false};toast('Pobieranie: '+x[0])}
+else if(a==='drv'){if(S.os&&S.os.done&&!S.os.t1){S.os.t1=Date.now();toast('Instalacja sterowników...')}}
+else if(a==='collect'){mine();const t=Math.floor(pend());S.money+=t;S.rigs.forEach(r=>r.pend=0);S.mined=(S.mined||0)+t;toast('Odebrano '+zl(t)+' z koparek')}
+else if(a==='strip'){const r=S.rigs.find(x=>x.id==id);if(r){S.money+=Math.floor(r.pend||0);r.parts.forEach(p=>S.inv.push({id:S.uid++,pi:p.pi,dead:false}));S.rigs=S.rigs.filter(x=>x!==r);toast('Koparka rozebrana, części w magazynie')}}
+else if(a==='goto'){S.tab=id}
+else if(a==='exp'){render();const t=document.getElementById('sv');t.value=JSON.stringify(S);t.select();return}
+else if(a==='imp'){try{const o=JSON.parse(document.getElementById('sv').value);if(!o||typeof o.money!=='number'||!Array.isArray(o.inv))throw 0;S=o;S.sel=null;toast('Wczytano zapis')}catch(e){toast('Nieprawidłowy zapis')}}else if(a==='back'){S.tab='olx'}else if(a==='lang'){S.lang=id}else if(a==='theme'){S.theme=id;applyTheme()}
+else if(a==='fav'){const l=S.olx.find(x=>x.id==id);if(l){l.fav=!l.fav;toast(l.fav?'Dodano do ulubionych':'Usunięto z ulubionych')}}
+else if(a==='ocat'){S.ocat=id}else if(a==='sort'){S.sort=((S.sort||0)+1)%3}else if(a==='open'){S.sel=+id}else if(a==='close'){S.sel=null}
+else if(a==='buy'){const l=S.olx.find(x=>x.id==id);if(S.money<l.price)return toast('Za mało kasy');S.money-=l.price;S.inv.push({id:S.uid++,pi:l.pi,dead:l.dead});S.sel=null;unlock('buy');if(P[l.pi][6])unlock('rare');S.olx=S.olx.filter(x=>x!==l);toast('Kupione: '+P[l.pi][1]+'. Odbiór osobisty!')}
+else if(a==='haggle'){const l=S.olx.find(x=>x.id==id);l.tried=true;const r=Math.random();
+if(r<.5){l.price=Math.round(l.price*.85);toast('Sprzedawca zgodził się na '+zl(l.price))}else if(r<.75){S.olx=S.olx.filter(x=>x!==l);toast('Ktoś był szybszy. Ogłoszenie zniknęło.')}else toast('„Ostatnia cena, nie schodzę”')}
+else if(a==='bme'){const p=P[id],pr=Math.round(p[2]*1.15);if(S.money<pr)return toast('Za mało kasy');S.money-=pr;S.inv.push({id:S.uid++,pi:+id,dead:false});unlock('buy');toast('Zakup w Media Expert: '+p[1])}
+else if(a==='slot'){if(S.slots[id]!=null){delete S.slots[id];S.tested=false;S.pick=null}else S.pick=S.pick===id?null:id}
+else if(a==='put'){S.slots[P[inv(+id).pi][0]]=+id;S.pick=null;S.tested=false}
+else if(a==='sell'){const i=inv(+id),p=P[i.pi];S.money+=Math.round(p[2]*.45);S.inv=S.inv.filter(x=>x!==i);if(i.dead){S.rep-=1;toast('Sprzedane, ale klient wrócił z reklamacją. Reputacja −1')}else toast('Sprzedane')}
+else if(a==='take'){S.active=+id;toast('Zlecenie wybrane. Do warsztatu!')}
+else if(a==='test'){const c=chk();if(!c.full||c.issues.length)return toast(c.issues[0]||'Brakuje części');
+const dead=Object.values(c.it).filter(i=>i.dead);
+if(dead.length){dead.forEach(i=>{toast('Nie działa: '+P[i.pi][1]+'. Do kosza.');delete S.slots[P[i.pi][0]];S.inv=S.inv.filter(x=>x!==i)});S.tested=false}
+else{S.tested=true;toast('Odpala! Wszystko działa.')}}
+else if(a==='deliver'){const c=chk(),o=S.orders.find(x=>x.id===S.active);
+if(!o)return toast('Najpierw wybierz zlecenie');if(!S.tested)return toast('Najpierw uruchom PC');if(!osOk())return toast('Zainstaluj system i sterowniki');if(['Gaming','Streaming','Esport'].includes(o.type)&&S.os.type!=='win')return toast('Klient chce Windowsa, nie Linuxa');if(c.perf<o.req)return toast('Za słaby: klient chciał wydajność '+o.req);
+const tip=c.perf>=o.req+3?Math.round(o.pay*.1):0;S.money+=o.pay+tip;S.rep++;S.built=(S.built||0)+1;unlock('pc');
+Object.values(c.it).forEach(i=>S.inv=S.inv.filter(x=>x!==i));S.slots={};S.tested=false;S.os=null;S.orders=S.orders.filter(x=>x!==o);S.active=null;fillOrders();
+toast(o.who+' płaci '+zl(o.pay)+(tip?' + napiwek '+zl(tip):''))}
+else if(a==='day'){S.day++;S.money-=40;fillOlx();S.orders.length<4&&fillOrders();if(S.money<0){toast('Bankructwo! Zaczynasz od nowa.');fresh()}else toast('Dzień '+S.day+': nowe ogłoszenia na OLX')}
+else if(a==='reset'){fresh();toast('Nowa gra')}
+render()});
+try{const old=localStorage.getItem('zlomek');if(old&&!accs().length){localStorage.setItem('zlomek:Janusz',old);setAccs([{n:'Janusz',p:0}]);ACC='Janusz';localStorage.setItem('zlomek_cur',ACC)}}catch(e){}
+if(!ACC||!load())fresh();S.ocat=S.ocat||'all';applyTheme();S.sort=S.sort||0;S.olx.forEach(l=>(l.log||[]).forEach(m=>{if(m[1]===null)m[1]='…'}));S.sel=null;mine();render();
+function mkJ(){const pi=JB+rnd(P.length-JB),p=P[pi];return{id:S.uid++,pi,price:Math.round(p[2]*(p[9]||1)),dead:Math.random()<(p[8]??1),hint:p[7],city:pick(CITY),tried:false,t:Date.now()}}
+function addL(){const l=Math.random()<.04?mkJ():mkL();l.t=Date.now();S.olx.unshift(l);
+if(S.olx.length>40){const i=S.olx.map(x=>!x.fav&&x.id!==S.sel).lastIndexOf(true);if(i>-1)S.olx.splice(i,1)}return l}
+setInterval(()=>{if(!ACC)return;osTick();if(Date.now()>=nextAt){let n=0,iv=0,l;while(Date.now()>=nextAt&&iv<5){const k=1+rnd(10);for(let j=0;j<k;j++)l=addL();n+=k;nextAt+=60000;iv++}if(Date.now()>=nextAt)nextAt=Date.now()+60000;
+if(S.tab==='olx'){toast(n>1?'Nowe ogłoszenia: '+n:'Nowe ogłoszenie: '+P[l.pi][1]);render()}else save();return}
+const e=document.getElementById('tm');if(e)e.textContent=tmText();mine();const mp=document.getElementById('mp');if(mp)mp.textContent=tr(zl(Math.floor(pend())))},1000);
+setInterval(save,10000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
+</script>
+</body>
+</html>
